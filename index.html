@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2f8f2f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mango Orchard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<video id="cam" playsinline muted autoplay></video>
+
+<!-- Title screen -->
+<section id="menu" class="screen">
+  <div class="card menu-card">
+    <div class="menu-main">
+      <h1 class="logo"><span>Mango</span><span>Orchard</span></h1>
+      <p class="tag">Catch falling mangoes with your whole body!</p>
+      <label class="field">Player name
+        <input id="name" maxlength="16" autocomplete="off" spellcheck="false">
+      </label>
+      <button id="btnCam" class="btn big">Play with camera</button>
+      <button id="btnMouse" class="btn ghost">Try with mouse or touch</button>
+      <p id="menuError" class="error"></p>
+    </div>
+    <div class="menu-side">
+      <h2>Choose your player</h2>
+      <div class="pick" role="radiogroup" aria-label="Choose your player">
+        <button class="pick-opt" data-char="boy" role="radio"><canvas></canvas><span>Chintu</span></button>
+        <button class="pick-opt" data-char="girl" role="radio"><canvas></canvas><span>Pinky</span></button>
+      </div>
+      <h2>Top scores</h2>
+      <ol id="boardMenu" class="board"></ol>
+      <details class="settings">
+        <summary>Settings</summary>
+        <label>Camera
+          <select id="optCamera"><option value="environment">Back camera (best)</option><option value="user">Front camera</option></select>
+        </label>
+        <label>Round length
+          <select id="optDuration"><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select>
+        </label>
+        <label>Difficulty
+          <select id="optDifficulty"><option value="easy">Easy (little kids)</option><option value="normal">Normal</option><option value="hard">Hard</option></select>
+        </label>
+        <label>Movement needed
+          <select id="optReach"><option value="small">Small moves (small room)</option><option value="normal">Normal</option><option value="big">Big moves (more exercise)</option></select>
+        </label>
+        <label>Tracker
+          <select id="optModel"><option value="lite">Fast (most phones)</option><option value="full">Accurate (newer phones)</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="optMirror"> Mirror movements</label>
+        <label class="check"><input type="checkbox" id="optMusic"> Music</label>
+      </details>
+      <button id="btnFull" class="btn tiny">Full screen</button>
+    </div>
+  </div>
+</section>
+
+<!-- Camera setup: small panel so the TV still shows the orchard and your character -->
+<section id="setup" class="screen hidden">
+  <div class="card setup-card">
+    <div id="previewWrap" class="preview-wrap">
+      <video id="preview" playsinline muted autoplay></video>
+      <canvas id="previewOverlay"></canvas>
+    </div>
+    <div class="setup-text">
+      <h2 id="setupTitle">Starting camera…</h2>
+      <p id="setupHint"></p>
+      <div class="hold"><div class="hold-bar"></div></div>
+      <div class="row">
+        <button id="btnSetupStart" class="btn">Start now</button>
+        <button id="btnSetupBack" class="btn ghost">Back</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Results -->
+<section id="over" class="screen hidden">
+  <div class="card over-card">
+    <div class="over-main">
+      <h2 id="overTitle" class="over-title">Time's up!</h2>
+      <div class="over-name" id="overName"></div>
+      <div class="over-score" id="overScore">0</div>
+      <div class="stars" id="stars"></div>
+      <div id="newBest" class="ribbon">New high score!</div>
+      <div class="stats" id="overStats"></div>
+    </div>
+    <div class="over-side">
+      <h2>Top scores</h2>
+      <ol id="boardOver" class="board"></ol>
+      <label class="field">Next player
+        <input id="nextName" maxlength="16" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row">
+        <button id="btnAgain" class="btn">Play again</button>
+        <button id="btnMenu" class="btn ghost">Menu</button>
+      </div>
+      <p id="overHint" class="hint-up">or raise both hands to play again
+        <span class="hold"><span class="hold-bar"></span></span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<div id="loading"><div class="spinner"></div><p id="loadingMsg">Loading…</p></div>
+<div id="rotate"><div class="phone"></div><p>Turn your phone sideways</p></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

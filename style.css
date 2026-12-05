@@ -1,0 +1,158 @@
+:root {
+  --cream: #fff8e7;
+  --orange: #ff9800;
+  --deep: #e65100;
+  --brown: #5e3515;
+  --green: #2e7d32;
+  --hold: 0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #2c7c25;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  color: var(--brown);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+#cam { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+
+.screen {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 3vh 3vw; pointer-events: none;
+}
+.screen.hidden { display: none; }
+.card {
+  pointer-events: auto;
+  background: var(--cream);
+  border: 5px solid #ffc061;
+  border-radius: 28px;
+  box-shadow: 0 10px 0 #c77800, 0 24px 60px rgba(0, 0, 0, 0.35);
+  max-height: 94vh; overflow: auto;
+  animation: pop 0.45s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes pop { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* buttons & fields */
+.btn {
+  font: 600 clamp(16px, 2.6vh, 24px) 'Fredoka', sans-serif;
+  color: #fff; background: linear-gradient(#ffb300, #f57c00);
+  border: 3px solid #fff; border-radius: 999px;
+  padding: 0.55em 1.4em; cursor: pointer;
+  box-shadow: 0 5px 0 #b45309, 0 8px 18px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 2px 0 rgba(120, 40, 0, 0.45);
+  transition: transform 0.1s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b45309; }
+.btn.big { font-size: clamp(20px, 3.6vh, 32px); width: 100%; background: linear-gradient(#66bb6a, #2e7d32); box-shadow: 0 6px 0 #1b5e20, 0 10px 20px rgba(0, 0, 0, 0.2); }
+.btn.ghost { background: transparent; color: var(--brown); border-color: #e0b47a; box-shadow: none; text-shadow: none; }
+.btn.tiny { font-size: 14px; padding: 0.35em 1em; background: transparent; color: var(--brown); border-color: #e0b47a; box-shadow: none; text-shadow: none; }
+.field { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: clamp(13px, 2vh, 17px); text-align: left; width: 100%; }
+.field input {
+  font: 600 clamp(16px, 2.6vh, 22px) 'Fredoka', sans-serif; color: var(--brown);
+  border: 3px solid #f2c27c; border-radius: 14px; padding: 0.35em 0.6em; background: #fff;
+  outline: none; user-select: text; -webkit-user-select: text;
+}
+.field input:focus { border-color: var(--orange); }
+.row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.error { display: none; color: #c62828; font-weight: 600; font-size: 15px; max-width: 30em; }
+.error.show { display: block; }
+
+/* title */
+.menu-card { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3vw; padding: clamp(16px, 4vh, 36px) clamp(18px, 3.5vw, 44px); width: min(980px, 94vw); }
+.menu-main { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.8vh, 16px); text-align: center; }
+.logo {
+  font: 400 clamp(46px, 11vh, 104px)/0.88 'Lilita One', sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  color: #ffd21f;
+  -webkit-text-stroke: 3px #7a3a00;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 #e65100, 0 12px 22px rgba(0, 0, 0, 0.3);
+  transform: rotate(-3deg);
+}
+.logo span:last-child { color: #8bd34a; text-shadow: 0 6px 0 #2e7d32, 0 12px 22px rgba(0, 0, 0, 0.3); }
+.tag { font-size: clamp(14px, 2.4vh, 20px); font-weight: 500; }
+.menu-side { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.menu-side h2, .over-side h2 { font: 400 clamp(20px, 3.4vh, 28px) 'Lilita One', sans-serif; color: var(--deep); }
+.board { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.board li { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid #f6d6a3; border-radius: 12px; padding: 4px 12px; font-weight: 600; font-size: clamp(14px, 2.2vh, 18px); }
+.board li.me { background: #fff3c4; border-color: var(--orange); animation: glow 1s ease-in-out infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.3); } }
+.board li.empty { justify-content: center; color: #a07a50; font-weight: 500; }
+.board .rk { width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 50%; background: #ffcc80; font-size: 0.85em; }
+.board li:first-child .rk { background: #ffd21f; }
+.board .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .sc { font-family: 'Lilita One', sans-serif; color: var(--deep); font-size: 1.1em; }
+.settings { background: #fff; border: 2px solid #f6d6a3; border-radius: 14px; padding: 6px 12px; font-size: 15px; }
+.settings summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+.settings label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; font-weight: 500; }
+.settings label.check { justify-content: flex-start; }
+.settings select { font: 500 14px 'Fredoka', sans-serif; padding: 3px 6px; border-radius: 8px; border: 2px solid #f2c27c; background: #fffdf7; color: var(--brown); max-width: 60%; }
+.settings input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--orange); }
+
+.pick { display: flex; gap: 12px; }
+.pick-opt {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+  background: #fff; border: 3px solid #f6d6a3; border-radius: 18px; padding: 6px 4px 4px;
+  font: 600 clamp(14px, 2.2vh, 18px) 'Fredoka', sans-serif; color: var(--brown);
+  transition: transform 0.15s, border-color 0.15s;
+}
+.pick-opt canvas { width: clamp(54px, 13vh, 96px); height: clamp(70px, 17vh, 124px); }
+.pick-opt.on { border-color: var(--orange); background: #fff3c4; transform: translateY(-3px); box-shadow: 0 5px 0 #f0b040; }
+
+/* setup panel: bottom-left so the TV shows your character */
+#setup { align-items: flex-end; justify-content: flex-start; }
+.setup-card { display: flex; gap: 16px; align-items: center; padding: 12px; width: min(620px, 60vw); }
+.preview-wrap { position: relative; width: 44%; flex: none; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #222; border: 3px solid #f2c27c; }
+.preview-wrap video, .preview-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.setup-text { display: flex; flex-direction: column; gap: 8px; }
+.setup-text h2 { font: 400 clamp(20px, 3.6vh, 30px) 'Lilita One', sans-serif; color: var(--deep); }
+#setup.good .setup-text h2 { color: var(--green); }
+.setup-text p { font-size: clamp(13px, 2.2vh, 17px); font-weight: 500; }
+.hold { display: block; height: 10px; border-radius: 10px; background: #f6e2c0; overflow: hidden; }
+.hold-bar { display: block; height: 100%; width: calc(var(--hold) * 100%); background: linear-gradient(90deg, #ffca28, #ff7043); }
+
+/* results */
+.over-card { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; padding: clamp(16px, 3.5vh, 32px) clamp(18px, 3vw, 40px); width: min(940px, 94vw); }
+.over-main { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.over-title { font: 400 clamp(30px, 6vh, 56px) 'Lilita One', sans-serif; color: #ffb300; -webkit-text-stroke: 2px #7a3a00; paint-order: stroke fill; text-shadow: 0 4px 0 #e65100; }
+.over-name { font-weight: 600; font-size: clamp(16px, 2.6vh, 22px); }
+.over-score { font: 400 clamp(64px, 15vh, 130px)/1 'Lilita One', sans-serif; color: #fff; -webkit-text-stroke: 4px #e65100; paint-order: stroke fill; text-shadow: 0 6px 0 #bf360c; animation: pop 0.6s 0.1s cubic-bezier(.2, 1.8, .4, 1) both; }
+.stars { display: flex; gap: 8px; font-size: clamp(40px, 8vh, 64px); line-height: 1; }
+.star { color: #e8d6b8; animation: pop 0.5s cubic-bezier(.2, 1.8, .4, 1) both; }
+.star.on { color: #ffc107; text-shadow: 0 3px 0 #e65100; }
+.ribbon { display: none; background: #e53935; color: #fff; font: 400 clamp(18px, 3vh, 26px) 'Lilita One', sans-serif; padding: 4px 18px; border-radius: 8px; transform: rotate(-2deg); box-shadow: 0 4px 0 #8e0000; }
+.ribbon.show { display: inline-block; animation: pop 0.5s 0.9s cubic-bezier(.2, 1.8, .4, 1) both; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+.chip { background: #fff; border: 2px solid #f6d6a3; border-radius: 14px; padding: 4px 12px; display: flex; flex-direction: column; align-items: center; min-width: 74px; }
+.chip b { font: 400 clamp(20px, 3.4vh, 28px) 'Lilita One', sans-serif; color: var(--deep); }
+.chip span { font-size: 13px; font-weight: 500; }
+.over-side { display: flex; flex-direction: column; gap: 10px; }
+.hint-up { font-weight: 600; text-align: center; font-size: 15px; display: flex; flex-direction: column; gap: 6px; }
+
+/* loading & rotate */
+#loading, #rotate {
+  position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: rgba(20, 60, 15, 0.75); color: #fff; font: 600 22px 'Fredoka', sans-serif; z-index: 10; text-align: center; padding: 20px;
+}
+#loading.show, #rotate.show { display: flex; }
+.spinner {
+  width: 74px; height: 86px; border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background: radial-gradient(circle at 35% 30%, #fff7a1, #ffd21f 40%, #f57c00);
+  animation: bob 0.9s ease-in-out infinite alternate;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+}
+@keyframes bob { from { transform: translateY(-10px) rotate(-12deg); } to { transform: translateY(10px) rotate(12deg); } }
+.phone { width: 60px; height: 104px; border: 6px solid #fff; border-radius: 14px; animation: turn 1.6s ease-in-out infinite; }
+@keyframes turn { 0%, 30% { transform: rotate(0); } 70%, 100% { transform: rotate(-90deg); } }
+
+@media (max-height: 500px) {
+  .menu-card, .over-card { gap: 18px; }
+  .settings { font-size: 13px; }
+  .board li { padding: 2px 10px; }
+}
+@media (max-width: 640px) and (min-height: 501px) {
+  .menu-card, .over-card { grid-template-columns: 1fr; }
+}
