@@ -4,6 +4,8 @@ A full-body motion game for the TV. A phone watches you through its camera and
 tracks your body. You hold an invisible basket with both hands and move,
 stretch, squat and kick to catch falling mangoes.
 
+**Play it:** https://vinudb.github.io/mango-orchard/
+
 - **Ripe mango** +10 · **Raw green mango** +5 · **Golden mango** +50
 - **Rotten mango**: -15, so don't catch it
 - **Bee**: stings your basket and costs a heart (3 hearts per round)
@@ -24,11 +26,9 @@ Then open http://localhost:8642 in Chrome and click **Play with camera**
 
 ## Play on the phone + TV
 
-Phones only allow the camera on **https://** pages, so the folder needs to be
-hosted somewhere. The easiest free option:
-
-1. Go to https://app.netlify.com/drop and drag the `mango-orchard` folder onto it.
-2. Open the https link it gives you on the phone in **Chrome** (Android) or **Safari** (iPhone).
+Phones only allow the camera on **https://** pages.
+The game is hosted on GitHub Pages: open **https://vinudb.github.io/mango-orchard/**
+on the phone in **Chrome** (Android) or **Safari** (iPhone). Pushing to `main` updates it.
 
 Setup:
 
