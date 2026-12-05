@@ -132,6 +132,34 @@ html, body {
 .over-side { display: flex; flex-direction: column; gap: 10px; }
 .hint-up { font-weight: 600; text-align: center; font-size: 15px; display: flex; flex-direction: column; gap: 6px; }
 
+/* in-game camera corner */
+.cam-corner {
+  position: fixed; right: max(12px, 1.2vw); bottom: max(12px, 1.6vh); z-index: 5;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.cam-corner.hidden { display: none; }
+.cam-view {
+  position: relative; width: clamp(150px, 19vw, 320px); aspect-ratio: 16 / 9;
+  border-radius: 14px; overflow: hidden; background: #1b1b1b;
+  border: 4px solid #66bb6a; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.2s;
+}
+.cam-view video, .cam-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.cam-view video { opacity: 0.85; }
+.cam-corner.collapsed .cam-view { display: none; }
+.cam-status {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font: 600 clamp(13px, 2.1vh, 18px) 'Fredoka', sans-serif; color: #fff;
+  background: rgba(30, 60, 20, 0.78); border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px; padding: 4px 12px 4px 8px;
+}
+.cam-status .dot { width: 0.8em; height: 0.8em; border-radius: 50%; background: #66bb6a; box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.35); }
+.cam-corner.warn .cam-view { border-color: #ffa726; }
+.cam-corner.warn .cam-status .dot { background: #ffa726; box-shadow: 0 0 0 3px rgba(255, 167, 38, 0.35); }
+.cam-corner.bad .cam-view { border-color: #ef5350; }
+.cam-corner.bad .cam-status { background: rgba(160, 30, 20, 0.85); animation: glow 0.6s ease-in-out infinite alternate; }
+.cam-corner.bad .cam-status .dot { background: #ff1744; }
+
 /* loading & rotate */
 #loading, #rotate {
   position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;

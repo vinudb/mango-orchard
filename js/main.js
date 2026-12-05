@@ -19,7 +19,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 /* ---------------- settings ---------------- */
 
-const DEFAULTS = { name: 'Player 1', facing: 'environment', mirror: true, duration: 60, difficulty: 'normal', reach: 'normal', music: true, model: 'lite', character: 'boy' };
+const DEFAULTS = { name: 'Player 1', facing: 'environment', mirror: true, duration: 60, difficulty: 'normal', reach: 'normal', music: true, model: 'lite', character: 'boy', camView: true };
 const settings = { ...DEFAULTS, ...safeJSON(localStorage.getItem('mango.settings'), {}) };
 const saveSettings = () => localStorage.setItem('mango.settings', JSON.stringify(settings));
 const DIFF = { easy: { g: 0.72, spawn: 1.25, bee: 0.6 }, normal: { g: 1, spawn: 1, bee: 1 }, hard: { g: 1.3, spawn: 0.8, bee: 1.4 } };
@@ -107,7 +107,7 @@ function pollPose(nowMs) {
 
 function smoothBody(dt) {
   if (!body.init) return;
-  const a = 1 - Math.exp(-dt * 24);
+  const a = 1 - Math.exp(-dt * 32);
   for (let i = 0; i < 33; i++) {
     const d = body.disp[i], t = body.tgt[i];
     d.x += (t.x - d.x) * a; d.y += (t.y - d.y) * a;
@@ -448,7 +448,7 @@ function update(dt) {
   }
   basket.tx = clamp(basket.tx, 70, W.VW - 70);
   basket.ty = clamp(basket.ty, G.input === 'mouse' ? mouseTopY() : 300, W.groundY - 40);
-  const a = 1 - Math.exp(-dt * (G.input === 'pose' ? 45 : 24));
+  const a = 1 - Math.exp(-dt * (G.input === 'pose' ? 60 : 24));
   const nx = basket.x + (basket.tx - basket.x) * a;
   basket.vx = (nx - basket.x) / Math.max(dt, 1e-3);
   basket.x = nx;
@@ -472,6 +472,7 @@ function update(dt) {
     }
   }
   if (G.mode === 'setup') updateSetupStatus();
+  updateCamCorner();
 
   switch (G.mode) {
     case 'menu': case 'setup': case 'over':
@@ -1104,11 +1105,50 @@ function updateSetupStatus() {
     $('setupHint').textContent = hint;
     $('setup').classList.toggle('good', good);
   }
-  drawPreviewOverlay();
+  drawPreviewOverlay($('previewOverlay'));
 }
 
-function drawPreviewOverlay() {
-  const c = $('previewOverlay');
+// Is the player fully inside the camera frame? Used by the in-game corner view.
+function frameStatus() {
+  if (!tracker || !tracker.stream) return { level: 'bad', msg: 'Camera off' };
+  if (!body.seen || !body.raw || nowS - body.lastSeen > 0.4) return { level: 'bad', msg: "Can't see you!" };
+  const lm = body.raw, { w, h } = tracker.size;
+  if (![0, 11, 12, 23, 24].every((i) => lm[i].v > 0.5)) return { level: 'bad', msg: 'Show your whole body' };
+  const mx = w * 0.04;
+  const nearSide = [0, 11, 12, 15, 16, 23, 24].some((i) => lm[i].v > 0.4 && (lm[i].x < mx || lm[i].x > w - mx));
+  if (nearSide) return { level: 'warn', msg: 'Move to the middle' };
+  const topOut = lm[0].y < h * 0.04 || (lm[15].v > 0.4 && lm[15].y < 0) || (lm[16].v > 0.4 && lm[16].y < 0);
+  const feetOut = lm[27].v < 0.5 || lm[28].v < 0.5 || lm[27].y > h * 0.98 || lm[28].y > h * 0.98;
+  if (topOut || feetOut) return { level: 'warn', msg: 'Step back a little' };
+  return { level: 'ok', msg: 'In view' };
+}
+
+let camCornerKey = '';
+function updateCamCorner() {
+  const el = $('camCorner');
+  const show = G.input === 'pose' && G.mode !== 'menu' && G.mode !== 'setup' && !!(tracker && tracker.stream);
+  const st = show ? frameStatus() : null;
+  const key = show ? `${st.level}|${st.msg}|${settings.camView}` : 'off';
+  if (key !== camCornerKey) {
+    camCornerKey = key;
+    el.classList.toggle('hidden', !show);
+    if (show) {
+      el.classList.toggle('collapsed', !settings.camView);
+      el.classList.toggle('warn', st.level === 'warn');
+      el.classList.toggle('bad', st.level === 'bad');
+      $('camMsg').textContent = settings.camView ? st.msg : `${st.msg} · show camera`;
+    }
+  }
+  if (show && settings.camView) drawPreviewOverlay($('cornerOverlay'));
+}
+
+function toggleCamView() {
+  settings.camView = !settings.camView;
+  $('optCamView').checked = settings.camView;
+  saveSettings();
+}
+
+function drawPreviewOverlay(c) {
   const box = c.getBoundingClientRect();
   if (!box.width) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1173,6 +1213,10 @@ async function startCameraMode() {
   pv.srcObject = tracker.stream;
   pv.play().catch(() => {});
   pv.style.transform = settings.mirror ? 'scaleX(-1)' : 'none';
+  const cv = $('cornerVideo');
+  cv.srcObject = tracker.stream;
+  cv.play().catch(() => {});
+  cv.style.transform = pv.style.transform;
   const { w, h } = tracker.size;
   $('previewWrap').style.aspectRatio = `${w} / ${h}`;
   rigSt.init = false;
@@ -1204,6 +1248,7 @@ function bindSetting(id, key, parse = (v) => v) {
 function onSettingChange(key) {
   if (key === 'music') sfx.setMusic(settings.music);
   if (key === 'mirror' && tracker) { tracker.mirror = settings.mirror; tracker.resetFilters(); }
+  if (key === 'mirror') { const t = settings.mirror ? 'scaleX(-1)' : 'none'; $('preview').style.transform = t; $('cornerVideo').style.transform = t; }
 }
 
 function initUI() {
@@ -1214,6 +1259,8 @@ function initUI() {
   bindSetting('optDifficulty', 'difficulty');
   bindSetting('optReach', 'reach');
   bindSetting('optMusic', 'music');
+  bindSetting('optCamView', 'camView');
+  $('camToggle').addEventListener('click', toggleCamView);
   bindSetting('optModel', 'model');
   document.querySelectorAll('.pick-opt').forEach((b) => b.addEventListener('click', () => setCharacter(b.dataset.char)));
   setCharacter(settings.character in Char.LOOKS ? settings.character : 'boy');
@@ -1247,6 +1294,7 @@ function initUI() {
       e.preventDefault();
     }
     if (e.key === 'Escape' && G.mode !== 'menu') toMenu();
+    if (e.key === 'c' || e.key === 'C') toggleCamView();
     if (e.key === 'm' || e.key === 'M') { settings.music = !settings.music; $('optMusic').checked = settings.music; saveSettings(); sfx.setMusic(settings.music); }
   });
   addEventListener('resize', resize);
@@ -1280,6 +1328,8 @@ async function boot() {
       for (let i = 0; i < seconds * fps; i++) { nowS += 1 / fps; update(1 / fps); }
       render(nowS);
     },
+    // stand-in tracker so camera-only UI can be tested without a camera
+    fakeTracker(t) { tracker = t; },
     // feed synthetic landmarks (video px) to test the character without a camera
     fakePose(lm) {
       G.input = 'pose';

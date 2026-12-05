@@ -15,7 +15,7 @@ class LowPass {
 
 // One-Euro filter: smooth when still, responsive when moving fast.
 class OneEuro {
-  constructor(minCutoff = 1.4, beta = 0.012, dCutoff = 1.0) {
+  constructor(minCutoff = 1.8, beta = 0.035, dCutoff = 1.2) {
     this.minCutoff = minCutoff; this.beta = beta; this.dCutoff = dCutoff;
     this.reset();
   }

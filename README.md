@@ -45,7 +45,9 @@ Tips:
 - If the phone heats up or stutters, keep Tracker on "Fast".
 - Screen mirroring adds roughly 0.2 s of delay. Mango Orchard is designed to feel fine with that.
 
-Keyboard (laptop): `Space` start / play again, `Esc` menu, `M` music on/off.
+Keyboard (laptop): `Space` start / play again, `Esc` menu, `M` music on/off, `C` camera corner view on/off.
+
+While playing, a small camera view sits in the bottom-right corner with a status light: green = in view, orange = move to the middle / step back, red = can't see you. Click it (or press `C`) to hide the video and keep only the status light.
 
 ## Files
 

@@ -328,12 +328,12 @@ function reach(a, t, L) {
 export function solveBody(f, st, dt, groundY) {
   const a = (k) => 1 - Math.exp(-dt * k);
   if (!st.init) { st.x = st.lastX = f.x; st.init = true; }
-  st.x += (f.x - st.x) * a(14);
-  st.crouch += (clamp(f.crouch, 0, 1) - st.crouch) * a(12);
-  st.jump += (clamp(f.jump, 0, 1) - st.jump) * a(16);
-  st.lean += (clamp(f.lean, -0.3, 0.3) - st.lean) * a(10);
-  st.tilt += (clamp(f.tilt, -0.3, 0.3) - st.tilt) * a(10);
-  for (let i = 0; i < 2; i++) st.kick[i] += (clamp(f.kick[i], 0, 1) - st.kick[i]) * a(14);
+  st.x += (f.x - st.x) * a(26);
+  st.crouch += (clamp(f.crouch, 0, 1) - st.crouch) * a(20);
+  st.jump += (clamp(f.jump, 0, 1) - st.jump) * a(26);
+  st.lean += (clamp(f.lean, -0.3, 0.3) - st.lean) * a(15);
+  st.tilt += (clamp(f.tilt, -0.3, 0.3) - st.tilt) * a(15);
+  for (let i = 0; i < 2; i++) st.kick[i] += (clamp(f.kick[i], 0, 1) - st.kick[i]) * a(22);
   const vx = (st.x - st.lastX) / Math.max(dt, 1e-3);
   st.lastX = st.x;
   const wantWalk = clamp((Math.abs(vx) - 40) / 220, 0, 1) * (1 - st.crouch) * (1 - st.jump);

@@ -54,6 +54,7 @@
         <label>Tracker
           <select id="optModel"><option value="lite">Fast (most phones)</option><option value="full">Accurate (newer phones)</option></select>
         </label>
+        <label class="check"><input type="checkbox" id="optCamView"> Camera view in corner while playing</label>
         <label class="check"><input type="checkbox" id="optMirror"> Mirror movements</label>
         <label class="check"><input type="checkbox" id="optMusic"> Music</label>
       </details>
@@ -108,6 +109,12 @@
     </div>
   </div>
 </section>
+
+<!-- In-game camera check: small corner view + in-frame status (C key or click to show/hide) -->
+<div id="camCorner" class="cam-corner hidden">
+  <div class="cam-view"><video id="cornerVideo" playsinline muted autoplay></video><canvas id="cornerOverlay"></canvas></div>
+  <button id="camToggle" class="cam-status" title="Show or hide the camera view (C)"><span class="dot"></span><span id="camMsg">In view</span></button>
+</div>
 
 <div id="loading"><div class="spinner"></div><p id="loadingMsg">Loading…</p></div>
 <div id="rotate"><div class="phone"></div><p>Turn your phone sideways</p></div>
